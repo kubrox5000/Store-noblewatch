@@ -229,10 +229,10 @@ const MainContent: React.FC = () => {
         {hasVisitedHome && (
           <div className={selectedProduct ? 'hidden' : ''}>
             <HeroSection />
-            <TrustGuarantees />
             <CategoriesSection />
-            <HowToOrderSection />
             <ProductGrid />
+            <TrustGuarantees />
+            <HowToOrderSection />
             <Suspense fallback={<div className="min-h-[320px] bg-[#f8f9fb]" aria-hidden="true" />}>
               <ProductVideoSection />
               <WhyChooseUs />

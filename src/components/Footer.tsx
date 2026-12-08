@@ -9,9 +9,6 @@ import {
   Clock,
   ChevronDown,
   HelpCircle,
-  Sparkles,
-  Send,
-  Award,
   Search,
   CheckCircle2,
   Instagram,
@@ -35,13 +32,10 @@ export const Footer: React.FC = () => {
     setActiveProductId,
     setIsTrackingOpen,
     setIsWarrantyCheckOpen,
-    showToast,
   } = useStore();
   const { lang, isFr } = useLanguage();
 
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
-  const [newsletterInput, setNewsletterInput] = useState('');
-  const [isSubscribed, setIsSubscribed] = useState(false);
 
   const toggleFaq = (id: string) => {
     setOpenFaqId(openFaqId === id ? null : id);
@@ -62,297 +56,80 @@ export const Footer: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newsletterInput.trim()) return;
-
-    setIsSubscribed(true);
-    showToast(
-      isFr
-        ? '🎉 Bienvenue dans le Club Luxwatch VIP ! Votre code promo -10% : NOBLE10.'
-        : '🎉 مرحباً بك في نادي النخبة! تم تفعيل كود الخصم: NOBLE10 (خصم 10% على طلبيتك القادمة).',
-      'success'
-    );
-    setNewsletterInput('');
-  };
-
   const currentYear = new Date().getFullYear();
-
-  const moroccanCitiesDisplay = isFr
-    ? [
-        'Casablanca',
-        'Rabat',
-        'Marrakech',
-        'Tanger',
-        'Fès',
-        'Agadir',
-        'Meknès',
-        'Oujda',
-        'Kénitra',
-        'Tétouan',
-        'Témara',
-        'Laâyoune',
-        'Dakhla',
-        'Nador',
-        'El Jadida',
-        'Safi',
-        'Béni Mellal',
-      ]
-    : [
-        'الدار البيضاء',
-        'الرباط',
-        'مراكش',
-        'طنجة',
-        'فاس',
-        'أكادير',
-        'مكناس',
-        'وجدة',
-        'القنيطرة',
-        'تطوان',
-        'تمارة',
-        'العيون',
-        'الداخلة',
-        'الناظور',
-        'الجديدة',
-        'آسفي',
-        'بني ملال',
-      ];
 
   return (
     <footer
-      className={`perf-section bg-[#08090d] text-gray-300 border-t border-white/10 selection:bg-[#c5a869] selection:text-black ${
+      className={`perf-section bg-white text-black border-t border-gray-200 selection:bg-[#c5a869] selection:text-black ${
         isFr ? 'text-left' : 'text-right'
       }`}
     >
-      {/* 1. VIP Club / Newsletter Banner */}
-      <div className="relative overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#0c0e14] via-[#141722] to-[#0c0e14] py-12 px-4">
-        <div className="absolute top-0 right-1/4 w-96 h-32 bg-[#c5a869]/10 blur-3xl pointer-events-none rounded-full" />
-        <div className="absolute bottom-0 left-1/4 w-96 h-32 bg-[#996515]/10 blur-3xl pointer-events-none rounded-full" />
-
-        <div className="relative max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8">
-          <div className={`max-w-2xl text-center space-y-2 ${isFr ? 'lg:text-left' : 'lg:text-right'}`}>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#c5a869]/15 border border-[#c5a869]/30 text-xs font-semibold text-[#f7dfa5]">
-              <Sparkles className="w-3.5 h-3.5 text-[#c5a869]" />
-              <span>{isFr ? 'Club Privilège Luxwatch VIP' : 'نادي النخبة Luxwatch VIP'}</span>
-            </div>
-            <h3 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white">
-              {isFr
-                ? 'Rejoignez la communauté Luxwatch et profitez de nos offres privées à prix symbolique'
-                : 'إنضم إلى مجوعة زبناء Luxwatch و أحصل على منتوجات بتمن رمزي'}
-            </h3>
-          </div>
-
-          <div className="w-full lg:w-auto">
-            {isSubscribed ? (
-              <div className="flex items-center gap-3 bg-emerald-950/60 border border-emerald-500/40 px-6 py-4 rounded-2xl text-emerald-300 text-sm font-bold shadow-lg animate-in fade-in">
-                <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0" />
-                <span>
-                  {isFr ? (
-                    <>
-                      Inscription confirmée ! Votre code promo :{' '}
-                      <span className="font-mono text-white underline">NOBLE10</span>
-                    </>
-                  ) : (
-                    <>
-                      تم اشتراكك بنجاح! كود الخصم الخاص بك هو:{' '}
-                      <span className="font-mono text-white underline">NOBLE10</span>
-                    </>
-                  )}
-                </span>
-              </div>
-            ) : (
-              <form
-                onSubmit={handleNewsletterSubmit}
-                className="flex flex-col sm:flex-row gap-2 max-w-md mx-auto lg:mx-0 w-full"
-              >
-                <div className="relative flex-1">
-                  <input
-                    type="text"
-                    required
-                    value={newsletterInput}
-                    onChange={(e) => setNewsletterInput(e.target.value)}
-                    placeholder={isFr ? 'Numéro WhatsApp ou e-mail...' : 'رقم الواتساب أو البريد الإلكتروني...'}
-                    className="w-full bg-[#171b26] border border-white/15 rounded-xl py-3 px-4 text-xs sm:text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#c5a869] focus:bg-[#1c2130] transition shadow-inner"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl gold-gradient-bg text-black font-extrabold text-xs sm:text-sm shadow-lg hover:brightness-110 active:scale-95 transition cursor-pointer flex-shrink-0"
-                >
-                  <Send className={`w-4 h-4 ${isFr ? '' : 'rotate-180'}`} />
-                  <span>{isFr ? 'Activer la remise' : 'تفعيل الخصم'}</span>
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Moroccan Guarantee Pillars */}
-      <div className="border-b border-white/5 py-8 px-4 bg-[#0a0c12]">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-[#c5a869]/30 transition group">
-            <div className="w-11 h-11 rounded-xl bg-[#161a25] border border-white/10 flex items-center justify-center text-[#c5a869] flex-shrink-0 group-hover:scale-110 transition-transform">
-              <ShieldCheck className="w-6 h-6" />
-            </div>
-            <div className="space-y-1">
-              <h4 className="text-sm font-bold text-white">
-                {isFr ? 'Paiement à la livraison (COD)' : 'الدفع عند الاستلام (COD)'}
-              </h4>
-              <p className="text-xs text-gray-400 leading-relaxed">
-                {isFr
-                  ? 'Aucun paiement à l’avance, réglez en espèces à la réception'
-                  : 'لا تدفع أي مبلغ مسبقاً، الدفع نقداً عند استلام'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-[#c5a869]/30 transition group">
-            <div className="w-11 h-11 rounded-xl bg-[#161a25] border border-white/10 flex items-center justify-center text-[#c5a869] flex-shrink-0 group-hover:scale-110 transition-transform">
-              <Truck className="w-6 h-6" />
-            </div>
-            <div className="space-y-1">
-              <h4 className="text-sm font-bold text-white">
-                {isFr ? 'Livraison gratuite partout 🇲🇦' : 'توصيل مجاني لجميع المدن 🇲🇦'}
-              </h4>
-              <p className="text-xs text-gray-400 leading-relaxed">
-                {isFr
-                  ? 'Expédition rapide en 24 à 48h jusqu’à votre domicile ou bureau.'
-                  : 'شحن سريع خلال 24 إلى 48 ساعة حتى باب منزلك أو مكان عملك.'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-[#c5a869]/30 transition group">
-            <div className="w-11 h-11 rounded-xl bg-[#161a25] border border-white/10 flex items-center justify-center text-[#c5a869] flex-shrink-0 group-hover:scale-110 transition-transform">
-              <Package className="w-6 h-6" />
-            </div>
-            <div className="space-y-1">
-              <h4 className="text-sm font-bold text-white">
-                {isFr ? 'Vérification avant paiement' : 'معاينة الطرد قبل الدفع'}
-              </h4>
-              <p className="text-xs text-gray-400 leading-relaxed">
-                {isFr
-                  ? 'Ouvrez et vérifiez votre colis devant le livreur avant de payer.'
-                  : 'يحق لك فتح الطرد وفحص جودة ومواصفات بحضور الموزع.'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-[#c5a869]/30 transition group">
-            <div className="w-11 h-11 rounded-xl bg-[#161a25] border border-white/10 flex items-center justify-center text-[#c5a869] flex-shrink-0 group-hover:scale-110 transition-transform">
-              <Award className="w-6 h-6" />
-            </div>
-            <div className="space-y-1">
-              <h4 className="text-sm font-bold text-white">
-                {isFr ? 'Garantie officielle 1 an' : 'ضمان رسمي لمدة سنة'}
-              </h4>
-              <p className="text-xs text-gray-400 leading-relaxed">
-                {isFr
-                  ? 'Tous nos produits incluent une garantie officielle d’un an.'
-                  : 'جميع منتوجات تتضمن ضمان رسمي لمدة سنة'}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Moroccan Cities Ribbon */}
-      <div className="border-b border-white/5 py-4 px-4 bg-[#07080c] text-xs">
-        <div
-          className={`max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 text-center ${
-            isFr ? 'md:text-left' : 'md:text-right'
-          }`}
-        >
-          <div className="flex items-center gap-2 text-white font-bold flex-shrink-0">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <Truck className="w-4 h-4 text-[#c5a869]" />
-            <span>
-              {isFr
-                ? 'Livraison dans tout le Royaume du Maroc 🇲🇦 :'
-                : 'تغطية شحن شاملة لكافة المدن والقرى المغربية 🇲🇦:'}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] text-gray-400">
-            {moroccanCitiesDisplay.map((cityLabel, idx) => (
-              <React.Fragment key={cityLabel}>
-                <span className="text-white hover:text-[#c5a869] transition cursor-default">{cityLabel}</span>
-                {idx < moroccanCitiesDisplay.length - 1 && <span className="text-white/20">•</span>}
-              </React.Fragment>
-            ))}
-            <span className="text-white/20">•</span>
-            <span className="text-[#c5a869] font-medium">
-              {isFr ? '+ Toutes les régions du Royaume' : '+ جميع عمالات وأقاليم المملكة'}
-            </span>
-          </div>
-        </div>
-      </div>
-
       {/* 4. FAQ Section */}
       {settings?.faqs && settings.faqs.length > 0 && (
-        <div className="max-w-4xl mx-auto px-4 py-14 border-b border-white/5">
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs text-[#c5a869] mb-3">
-              <HelpCircle className="w-3.5 h-3.5" />
-              <span>{isFr ? 'Réponses claires et rapides' : 'إجابات واضحة وسريعة'}</span>
+        <div className="bg-white border-b border-gray-200">
+          <div className="max-w-4xl mx-auto px-4 py-14">
+            <div className="text-center mb-8">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#fefaf0] border border-[#c5a869]/40 text-xs font-bold text-[#996515] mb-3">
+                <HelpCircle className="w-3.5 h-3.5 text-[#b8860b]" />
+                <span>{isFr ? 'Réponses claires et rapides' : 'إجابات واضحة وسريعة'}</span>
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-black">
+                {isFr ? 'Questions fréquentes de nos clients' : 'الأسئلة الأكثر تداولاً من زبائننا'}
+              </h3>
+              <p className="text-xs text-black/85 font-medium mt-2">
+                {isFr
+                  ? 'Tout savoir sur la commande, les délais de livraison et le paiement à la réception'
+                  : 'كل ما تود معرفته عن طريقة الطلب، مدة التوصيل، والدفع عند الاستلام'}
+              </p>
             </div>
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
-              {isFr ? 'Questions fréquentes de nos clients' : 'الأسئلة الأكثر تداولاً من زبائننا'}
-            </h3>
-            <p className="text-xs text-gray-400 mt-2">
-              {isFr
-                ? 'Tout savoir sur la commande, les délais de livraison et le paiement à la réception'
-                : 'كل ما تود معرفته عن طريقة الطلب، مدة التوصيل، والدفع عند الاستلام'}
-            </p>
-          </div>
 
-          <div className="space-y-3">
-            {settings.faqs.map((faqRaw, idx) => {
-              const faq = localizeFaqItem(faqRaw, idx, lang);
-              const isOpen = openFaqId === faq.id;
-              return (
-                <div
-                  key={faq.id}
-                  className="rounded-2xl bg-[#11141d] border border-white/5 hover:border-white/10 transition overflow-hidden shadow-sm"
-                >
-                  <button
-                    onClick={() => toggleFaq(faq.id)}
-                    className={`w-full p-4 flex items-center justify-between gap-4 font-bold text-xs sm:text-sm text-gray-200 hover:text-white cursor-pointer transition ${
-                      isFr ? 'text-left' : 'text-right'
-                    }`}
+            <div className="space-y-3">
+              {settings.faqs.map((faqRaw, idx) => {
+                const faq = localizeFaqItem(faqRaw, idx, lang);
+                const isOpen = openFaqId === faq.id;
+                return (
+                  <div
+                    key={faq.id}
+                    className="rounded-2xl bg-[#fafafa] border border-gray-200 hover:border-[#c5a869]/50 transition overflow-hidden shadow-xs"
                   >
-                    <span className="flex items-center gap-2.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#c5a869]" />
-                      <span>{faq.question}</span>
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-[#c5a869] transition-transform duration-200 flex-shrink-0 ${
-                        isOpen ? 'rotate-180' : ''
+                    <button
+                      onClick={() => toggleFaq(faq.id)}
+                      className={`w-full p-4 flex items-center justify-between gap-4 font-bold text-xs sm:text-sm text-black hover:text-[#996515] cursor-pointer transition ${
+                        isFr ? 'text-left' : 'text-right'
                       }`}
-                    />
-                  </button>
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#c5a869]" />
+                        <span>{faq.question}</span>
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#b8860b] transition-transform duration-200 flex-shrink-0 ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
 
-                  {isOpen && (
-                    <div className="px-5 pb-5 pt-1 text-xs text-gray-300 leading-relaxed border-t border-white/5 bg-black/20 animate-in fade-in duration-200">
-                      {faq.answer}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                    {isOpen && (
+                      <div className="px-5 pb-5 pt-3 text-xs text-black font-medium leading-relaxed border-t border-gray-200 bg-white animate-in fade-in duration-200">
+                        {faq.answer}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
 
       {/* 5. Main Footer Columns (4 Columns) */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-14">
+      <div className="bg-white max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10">
           {/* Column 1: Brand & Identity */}
           <div className="space-y-5">
             <button
               onClick={handleGoHome}
-              className={`text-3xl font-serif font-black tracking-tight text-white flex items-center gap-2.5 group ${
+              className={`text-3xl font-serif font-black tracking-tight text-black flex items-center gap-2.5 group cursor-pointer ${
                 isFr ? 'text-left' : 'text-right'
               }`}
             >
@@ -360,6 +137,8 @@ export const Footer: React.FC = () => {
                 <img
                   src="/favicon.svg"
                   alt="Luxwatch Logo"
+                  width={36}
+                  height={36}
                   className="w-full h-full rounded-full object-contain"
                 />
               </div>
@@ -370,14 +149,14 @@ export const Footer: React.FC = () => {
               </div>
             </button>
 
-            <p className="text-xs text-gray-400 leading-relaxed">
+            <p className="text-xs text-black/85 font-medium leading-relaxed">
               {isFr
                 ? 'La marque marocaine de référence pour les montres de luxe et accessoires haut de gamme pour homme et femme. Nous sélectionnons des matériaux d’exception et des designs raffinés avec paiement à la livraison.'
                 : 'العلامة المغربية الرائدة في بيع جميع أنواع ساعات اليد الفاخرة والإكسسوارات الراقية للرجال والنساء. نحرص على انتقاء أجود الخامات وأفخم التصاميم لنمنحك إطلالة متكاملة وساحرة في كل لحظة، مع تجربة تسوق آمنة وسلسة عبر الدفع عند الاستلام.'}
             </p>
 
             <div className="space-y-3 pt-1">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.04] border border-[#c5a869]/30 text-xs text-[#c5a869] font-medium">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#fefaf0] border border-[#c5a869]/40 text-xs text-[#996515] font-semibold">
                 <span>{isFr ? '🇲🇦 Boutique e-commerce marocaine 100% fiable' : '🇲🇦 متجر إلكتروني مغربي موثوق 100%'}</span>
               </div>
 
@@ -402,7 +181,7 @@ export const Footer: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="WhatsApp"
-                  className="w-9 h-9 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-400 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition shadow-sm"
+                  className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition shadow-xs"
                   title={isFr ? 'Contacter sur WhatsApp' : 'تواصل عبر واتساب'}
                 >
                   <MessageCircle className="w-4 h-4" />
@@ -413,7 +192,7 @@ export const Footer: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Instagram"
-                  className="w-9 h-9 rounded-xl bg-[#161a25] border border-white/10 text-gray-300 hover:text-white hover:border-[#c5a869] flex items-center justify-center transition shadow-sm"
+                  className="w-9 h-9 rounded-xl bg-gray-50 border border-gray-200 text-gray-700 hover:text-black hover:border-[#c5a869] hover:bg-[#fefaf0] flex items-center justify-center transition shadow-xs"
                   title="Instagram"
                 >
                   <Instagram className="w-4 h-4" />
@@ -424,7 +203,7 @@ export const Footer: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Facebook"
-                  className="w-9 h-9 rounded-xl bg-[#161a25] border border-white/10 text-gray-300 hover:text-white hover:border-[#c5a869] flex items-center justify-center transition shadow-sm"
+                  className="w-9 h-9 rounded-xl bg-gray-50 border border-gray-200 text-gray-700 hover:text-black hover:border-[#c5a869] hover:bg-[#fefaf0] flex items-center justify-center transition shadow-xs"
                   title="Facebook"
                 >
                   <Facebook className="w-4 h-4" />
@@ -435,7 +214,7 @@ export const Footer: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="TikTok"
-                  className="w-9 h-9 rounded-xl bg-[#161a25] border border-white/10 text-gray-300 hover:text-white hover:border-[#c5a869] flex items-center justify-center transition shadow-sm"
+                  className="w-9 h-9 rounded-xl bg-gray-50 border border-gray-200 text-gray-700 hover:text-black hover:border-[#c5a869] hover:bg-[#fefaf0] flex items-center justify-center transition shadow-xs"
                   title="TikTok"
                 >
                   <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -448,7 +227,7 @@ export const Footer: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="YouTube"
-                  className="w-9 h-9 rounded-xl bg-[#161a25] border border-white/10 text-gray-300 hover:text-white hover:border-[#c5a869] flex items-center justify-center transition shadow-sm"
+                  className="w-9 h-9 rounded-xl bg-gray-50 border border-gray-200 text-gray-700 hover:text-black hover:border-[#c5a869] hover:bg-[#fefaf0] flex items-center justify-center transition shadow-xs"
                   title="YouTube"
                 >
                   <Youtube className="w-4 h-4" />
@@ -461,78 +240,78 @@ export const Footer: React.FC = () => {
 
           {/* Column 2: Navigation & Quick Links */}
           <div className="space-y-4">
-            <h4 className="text-sm font-bold text-white tracking-wider flex items-center gap-2">
+            <h4 className="text-sm font-bold text-black tracking-wider flex items-center gap-2">
               <span className="w-2 h-2 rounded-sm bg-[#c5a869]" />
               <span>{isFr ? 'Liens rapides' : 'روابط سريعة'}</span>
             </h4>
-            <ul className="space-y-2.5 text-xs text-gray-400">
+            <ul className="space-y-2.5 text-xs text-black">
               <li>
                 <button
                   onClick={handleGoHome}
-                  className="hover:text-white transition flex items-center gap-2 cursor-pointer"
+                  className="text-black hover:text-[#996515] font-semibold transition flex items-center gap-2 cursor-pointer"
                 >
-                  <span className="text-[#c5a869]">›</span>
+                  <span className="text-[#b8860b]">›</span>
                   <span>{isFr ? 'Accueil' : 'الصفحة الرئيسية'}</span>
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => handleCategoryClick('all')}
-                  className="hover:text-white transition flex items-center gap-2 cursor-pointer"
+                  className="text-black hover:text-[#996515] font-semibold transition flex items-center gap-2 cursor-pointer"
                 >
-                  <span className="text-[#c5a869]">›</span>
+                  <span className="text-[#b8860b]">›</span>
                   <span>{isFr ? 'Toutes les montres & accessoires' : 'جميع الساعات والإكسسوارات'}</span>
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => handleCategoryClick('men')}
-                  className="hover:text-white transition flex items-center gap-2 cursor-pointer"
+                  className="text-black hover:text-[#996515] font-semibold transition flex items-center gap-2 cursor-pointer"
                 >
-                  <span className="text-[#c5a869]">›</span>
+                  <span className="text-[#b8860b]">›</span>
                   <span>{isFr ? 'Montres Homme' : 'ساعات رجالية'}</span>
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => handleCategoryClick('women')}
-                  className="hover:text-white transition flex items-center gap-2 cursor-pointer"
+                  className="text-black hover:text-[#996515] font-semibold transition flex items-center gap-2 cursor-pointer"
                 >
-                  <span className="text-[#c5a869]">›</span>
+                  <span className="text-[#b8860b]">›</span>
                   <span>{isFr ? 'Montres Femme' : 'ساعات نسائية'}</span>
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => handleCategoryClick('men-accessories')}
-                  className="hover:text-white transition flex items-center gap-2 cursor-pointer"
+                  className="text-black hover:text-[#996515] font-semibold transition flex items-center gap-2 cursor-pointer"
                 >
-                  <span className="text-[#c5a869]">›</span>
+                  <span className="text-[#b8860b]">›</span>
                   <span>{isFr ? 'Accessoires Homme (Bracelets & Portefeuilles)' : 'إكسسوارات رجالية (أساور ومحافظ)'}</span>
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => handleCategoryClick('women-accessories')}
-                  className="hover:text-white transition flex items-center gap-2 cursor-pointer"
+                  className="text-black hover:text-[#996515] font-semibold transition flex items-center gap-2 cursor-pointer"
                 >
-                  <span className="text-[#c5a869]">›</span>
+                  <span className="text-[#b8860b]">›</span>
                   <span>{isFr ? 'Accessoires Femme (Parures & Bracelets)' : 'إكسسوارات نسائية (أطقم وأساور)'}</span>
                 </button>
               </li>
               <li className="pt-2 space-y-2">
                 <button
                   onClick={() => setIsTrackingOpen(true)}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[#f7dfa5] hover:bg-amber-500/20 text-xs font-bold transition cursor-pointer w-full"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[#996515] hover:bg-amber-100/80 text-xs font-bold transition cursor-pointer w-full"
                 >
-                  <Search className="w-3.5 h-3.5 text-[#c5a869]" />
+                  <Search className="w-3.5 h-3.5 text-[#b8860b]" />
                   <span>{isFr ? 'Suivre votre commande au Maroc 🚚' : 'تتبع حالة طلبيتك بالمغرب 🚚'}</span>
                 </button>
                 <button
                   onClick={() => setIsWarrantyCheckOpen(true)}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 hover:bg-emerald-500/20 text-xs font-bold transition cursor-pointer w-full"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100/80 text-xs font-bold transition cursor-pointer w-full"
                 >
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                   <span>{isFr ? 'Vérifier votre certificat de garantie' : 'تحقق من شهادة الضمان الرسمية'}</span>
                 </button>
               </li>
@@ -541,53 +320,53 @@ export const Footer: React.FC = () => {
 
           {/* Column 3: Customer Care & Policies */}
           <div className="space-y-4">
-            <h4 className="text-sm font-bold text-white tracking-wider flex items-center gap-2">
+            <h4 className="text-sm font-bold text-black tracking-wider flex items-center gap-2">
               <span className="w-2 h-2 rounded-sm bg-[#c5a869]" />
               <span>{isFr ? 'Informations & Politiques' : 'معلومات مهمة وسياسات'}</span>
             </h4>
-            <ul className="space-y-2.5 text-xs text-gray-400">
+            <ul className="space-y-2.5 text-xs text-black">
               <li>
                 <button
                   onClick={() => setActivePolicyModal('shipping')}
-                  className="hover:text-white transition flex items-center gap-2 cursor-pointer"
+                  className="text-black hover:text-[#996515] font-semibold transition flex items-center gap-2 cursor-pointer"
                 >
-                  <span className="text-[#c5a869]">›</span>
+                  <span className="text-[#b8860b]">›</span>
                   <span>{isFr ? 'Politique de livraison gratuite' : 'سياسة التوصيل والشحن المجاني'}</span>
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => setActivePolicyModal('returns')}
-                  className="hover:text-white transition flex items-center gap-2 cursor-pointer"
+                  className="text-black hover:text-[#996515] font-semibold transition flex items-center gap-2 cursor-pointer"
                 >
-                  <span className="text-[#c5a869]">›</span>
+                  <span className="text-[#b8860b]">›</span>
                   <span>{isFr ? 'Échanges et retours (7 jours)' : 'سياسة الاستبدال والإرجاع (7 أيام)'}</span>
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => setActivePolicyModal('warranty')}
-                  className="hover:text-white transition flex items-center gap-2 cursor-pointer"
+                  className="text-black hover:text-[#996515] font-semibold transition flex items-center gap-2 cursor-pointer"
                 >
-                  <span className="text-[#c5a869]">›</span>
+                  <span className="text-[#b8860b]">›</span>
                   <span>{isFr ? 'Certificat de garantie officiel (1 an)' : 'شهادة الضمان الرسمي المعتمد (سنة واحدة)'}</span>
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => setActivePolicyModal('privacy')}
-                  className="hover:text-white transition flex items-center gap-2 cursor-pointer"
+                  className="text-black hover:text-[#996515] font-semibold transition flex items-center gap-2 cursor-pointer"
                 >
-                  <span className="text-[#c5a869]">›</span>
+                  <span className="text-[#b8860b]">›</span>
                   <span>{isFr ? 'Politique de confidentialité' : 'سياسة الخصوصية وحماية بيانات الزبائن'}</span>
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => setActivePolicyModal('terms')}
-                  className="hover:text-white transition flex items-center gap-2 cursor-pointer"
+                  className="text-black hover:text-[#996515] font-semibold transition flex items-center gap-2 cursor-pointer"
                 >
-                  <span className="text-[#c5a869]">›</span>
+                  <span className="text-[#b8860b]">›</span>
                   <span>{isFr ? 'Conditions générales d’utilisation' : 'شروط الاستخدام وأحكام الطلب'}</span>
                 </button>
               </li>
@@ -596,24 +375,24 @@ export const Footer: React.FC = () => {
 
           {/* Column 4: Contact & Direct Support */}
           <div className="space-y-4">
-            <h4 className="text-sm font-bold text-white tracking-wider flex items-center gap-2">
+            <h4 className="text-sm font-bold text-black tracking-wider flex items-center gap-2">
               <span className="w-2 h-2 rounded-sm bg-[#c5a869]" />
               <span>{isFr ? 'Contacter le service client' : 'تواصل مع خدمة العملاء'}</span>
             </h4>
             <div className="space-y-3 text-xs">
               <a
                 href={buildTelHref(settings?.contactPhone)}
-                className="flex items-center gap-3 p-2.5 rounded-xl bg-white/[0.02] border border-white/5 hover:border-white/20 hover:text-white transition group"
+                className="flex items-center gap-3 p-2.5 rounded-xl bg-[#fafafa] border border-gray-200 hover:border-[#c5a869] hover:text-black transition group"
                 dir="ltr"
               >
-                <div className="w-8 h-8 rounded-lg bg-[#161a25] flex items-center justify-center text-[#c5a869] group-hover:scale-105 transition-transform flex-shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-[#fefaf0] border border-[#c5a869]/30 flex items-center justify-center text-[#b8860b] group-hover:scale-105 transition-transform flex-shrink-0">
                   <Phone className="w-4 h-4" />
                 </div>
                 <div className={`flex-1 ${isFr ? 'text-left' : 'text-right'}`}>
-                  <span className="text-[10px] text-gray-500 block">
+                  <span className="text-[10px] text-black/70 font-medium block">
                     {isFr ? 'Appel téléphonique direct' : 'اتصال هاتفي مباشر'}
                   </span>
-                  <span className="font-bold text-gray-200 group-hover:text-white font-mono" dir="ltr">
+                  <span className="font-bold text-black font-mono" dir="ltr">
                     {sanitizePhoneText(settings?.contactPhone) || '+212 6 12 34 56 78'}
                   </span>
                 </div>
@@ -628,13 +407,13 @@ export const Footer: React.FC = () => {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-500/30 hover:bg-emerald-900/40 text-emerald-300 hover:text-emerald-200 transition group"
+                className="flex items-center gap-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100/80 text-emerald-900 hover:text-emerald-950 transition group"
               >
-                <div className="w-8 h-8 rounded-lg bg-emerald-900/60 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition-transform flex-shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-700 group-hover:scale-105 transition-transform flex-shrink-0">
                   <MessageCircle className="w-4 h-4" />
                 </div>
                 <div className="flex-1">
-                  <span className="text-[10px] text-emerald-400/80 block">
+                  <span className="text-[10px] text-emerald-800 block">
                     {isFr ? 'Réponse rapide 24h/24' : 'رد فوري على مدار الساعة'}
                   </span>
                   <span className="font-bold">
@@ -643,40 +422,40 @@ export const Footer: React.FC = () => {
                 </div>
               </a>
 
-              <div className="flex items-start gap-2.5 text-gray-400 pt-1">
-                <Mail className="w-4 h-4 text-[#c5a869] flex-shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2.5 text-black pt-1">
+                <Mail className="w-4 h-4 text-[#b8860b] flex-shrink-0 mt-0.5" />
                 <div>
-                  <span className="block text-[11px] text-gray-500">
+                  <span className="block text-[11px] text-black/70 font-medium">
                     {isFr ? 'E-mail officiel :' : 'البريد الإلكتروني الرسمي:'}
                   </span>
                   <a
                     href={`mailto:${settings?.contactEmail || 'contact@luxwatch.ma'}`}
-                    className="text-gray-300 hover:text-white transition font-mono text-[11px] underline underline-offset-2"
+                    className="text-black hover:text-[#996515] font-semibold transition font-mono text-[11px] underline underline-offset-2"
                   >
                     {settings?.contactEmail || 'contact@luxwatch.ma'}
                   </a>
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5 text-gray-400">
-                <MapPin className="w-4 h-4 text-[#c5a869] flex-shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2.5 text-black">
+                <MapPin className="w-4 h-4 text-[#b8860b] flex-shrink-0 mt-0.5" />
                 <div>
-                  <span className="block text-[11px] text-gray-500">
+                  <span className="block text-[11px] text-black/70 font-medium">
                     {isFr ? 'Siège social & entrepôt :' : 'المقر الرئيسي ومستودع الشحن:'}
                   </span>
-                  <span className="text-gray-300">
+                  <span className="text-black font-semibold">
                     {isFr ? 'Casablanca, Royaume du Maroc 🇲🇦' : 'الدار البيضاء، المملكة المغربية 🇲🇦'}
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5 text-gray-400">
-                <Clock className="w-4 h-4 text-[#c5a869] flex-shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2.5 text-black">
+                <Clock className="w-4 h-4 text-[#b8860b] flex-shrink-0 mt-0.5" />
                 <div>
-                  <span className="block text-[11px] text-gray-500">
+                  <span className="block text-[11px] text-black/70 font-medium">
                     {isFr ? 'Horaires d’ouverture :' : 'أوقات العمل والتأكيد:'}
                   </span>
-                  <span className="text-gray-300">
+                  <span className="text-black font-semibold">
                     {isFr ? 'Lundi - Samedi : 09h00 - 20h00' : 'الإثنين - السبت: 09:00 ص - 08:00 م'}
                   </span>
                 </div>
@@ -687,23 +466,23 @@ export const Footer: React.FC = () => {
       </div>
 
       {/* 6. Moroccan Logistics & Trust Payment Badges */}
-      <div className="border-t border-white/5 py-6 px-4 bg-[#06070a]">
-        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-gray-400">
+      <div className="border-t border-gray-200 py-6 px-4 bg-[#fafafa]">
+        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-black">
           {/* Certified Payment Method Card */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 w-full lg:w-auto">
-            <span className="text-gray-400 font-medium whitespace-nowrap flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#c5a869] flex-shrink-0" />
+            <span className="text-black font-semibold whitespace-nowrap flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#b8860b] flex-shrink-0" />
               <span>{isFr ? 'Paiement & livraison agréés :' : 'طريقة الدفع والشحن المعتمدة:'}</span>
             </span>
 
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#141720] via-[#191c28] to-[#141720] border border-[#c5a869]/35 shadow-sm max-w-full">
-              <span className="w-6 h-6 rounded-lg bg-[#c5a869]/15 border border-[#c5a869]/30 text-[#c5a869] flex items-center justify-center flex-shrink-0">
+            <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white border border-[#c5a869]/50 shadow-xs max-w-full">
+              <span className="w-6 h-6 rounded-lg bg-[#fefaf0] border border-[#c5a869]/40 text-[#b8860b] flex items-center justify-center flex-shrink-0">
                 <Banknote className="w-3.5 h-3.5" />
               </span>
-              <span className="text-white font-bold text-xs whitespace-nowrap">
+              <span className="text-black font-bold text-xs whitespace-nowrap">
                 {isFr ? 'Paiement en espèces à la livraison' : 'الدفع نقداً عند الاستلام'}
               </span>
-              <span className="px-1.5 py-0.5 rounded bg-[#c5a869]/15 border border-[#c5a869]/30 text-[#f3d89b] font-mono font-extrabold text-[10px] tracking-wider flex-shrink-0">
+              <span className="px-1.5 py-0.5 rounded bg-[#fefaf0] border border-[#c5a869]/50 text-[#996515] font-mono font-extrabold text-[10px] tracking-wider flex-shrink-0">
                 COD
               </span>
             </div>
@@ -711,32 +490,32 @@ export const Footer: React.FC = () => {
 
           {/* Logistics Partners & Guarantees */}
           <div className="flex flex-wrap items-center justify-center gap-2 text-[11px]">
-            <span className="px-2.5 py-1.5 rounded-lg bg-[#c5a869]/10 border border-[#c5a869]/30 text-[#f7dfa5] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
-              <Zap className="w-3 h-3 text-[#c5a869]" />
+            <span className="px-2.5 py-1.5 rounded-lg bg-[#fefaf0] border border-[#c5a869]/50 text-[#996515] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
+              <Zap className="w-3 h-3 text-[#b8860b]" />
               <span>Luxwatch Express</span>
             </span>
-            <span className="px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/10 text-gray-300 inline-flex items-center gap-1.5 whitespace-nowrap">
-              <Package className="w-3 h-3 text-gray-400" />
+            <span className="px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-black font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
+              <Package className="w-3 h-3 text-gray-700" />
               <span>Ozon Express</span>
             </span>
-            <span className="px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/10 text-gray-300 inline-flex items-center gap-1.5 whitespace-nowrap">
-              <Truck className="w-3 h-3 text-gray-400" />
+            <span className="px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-black font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
+              <Truck className="w-3 h-3 text-gray-700" />
               <span>Ameex.ma</span>
             </span>
-            <span className="px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/10 text-gray-300 inline-flex items-center gap-1.5 whitespace-nowrap">
-              <Truck className="w-3 h-3 text-gray-400" />
+            <span className="px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-black font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
+              <Truck className="w-3 h-3 text-gray-700" />
               <span>Amana Express</span>
             </span>
-            <span className="px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/10 text-gray-300 inline-flex items-center gap-1.5 whitespace-nowrap">
-              <Package className="w-3 h-3 text-gray-400" />
+            <span className="px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-black font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
+              <Package className="w-3 h-3 text-gray-700" />
               <span>CTM Messagerie</span>
             </span>
-            <span className="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
-              <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+            <span className="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
+              <CheckCircle2 className="w-3 h-3 text-emerald-600" />
               <span>{isFr ? 'Échange gratuit garanti' : 'ضمان استبدال مجاني'}</span>
             </span>
-            <span className="px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/10 text-gray-300 inline-flex items-center gap-1.5 whitespace-nowrap">
-              <Lock className="w-3 h-3 text-[#c5a869]" />
+            <span className="px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-black font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
+              <Lock className="w-3 h-3 text-[#b8860b]" />
               <span>{isFr ? 'Données 100% protégées' : '100% حماية البيانات'}</span>
             </span>
           </div>
@@ -744,25 +523,25 @@ export const Footer: React.FC = () => {
       </div>
 
       {/* 7. Bottom Copyright Bar */}
-      <div className="border-t border-white/5 pt-5 pb-24 lg:pb-5 px-4 bg-[#040507] text-xs">
+      <div className="border-t border-gray-200 pt-5 pb-24 lg:pb-5 px-4 bg-[#f8f9fb] text-xs">
         <div
           className={`max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center ${
             isFr ? 'sm:text-left' : 'sm:text-right'
           }`}
         >
-          <p className="text-gray-500">
+          <p className="text-black font-medium">
             {isFr ? (
               <>
-                Tous droits réservés &copy; {currentYear} <strong className="text-white font-serif">Luxwatch</strong> Maroc — Montres & Accessoires de Luxe.
+                Tous droits réservés &copy; {currentYear} <strong className="text-black font-serif">Luxwatch</strong> Maroc — Montres & Accessoires de Luxe.
               </>
             ) : (
               <>
-                جميع الحقوق محفوظة &copy; {currentYear} متجر <strong className="text-white font-serif">Luxwatch</strong> المغربي للساعات والإكسسوارات الفاخرة.
+                جميع الحقوق محفوظة &copy; {currentYear} متجر <strong className="text-black font-serif">Luxwatch</strong> المغربي للساعات والإكسسوارات الفاخرة.
               </>
             )}
           </p>
 
-          <p className="text-gray-500 flex items-center justify-center sm:justify-end gap-1.5">
+          <p className="text-black font-medium flex items-center justify-center sm:justify-end gap-1.5">
             <span>
               {isFr
                 ? 'Conçu avec passion pour les amateurs d’élégance au Maroc 🇲🇦'

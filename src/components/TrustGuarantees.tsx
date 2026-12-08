@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Truck, Banknote, Headphones, Award, Gift } from 'lucide-react';
+import { ShieldCheck, Award, Gift } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useStore } from '../context/StoreContext';
 
@@ -7,71 +7,9 @@ export const TrustGuarantees: React.FC = () => {
   const { isFr } = useLanguage();
   const { setIsWarrantyCheckOpen } = useStore();
 
-  const guarantees = [
-    {
-      icon: ShieldCheck,
-      title: isFr ? 'Achat sécurisé' : 'تسوق آمن',
-      description: isFr
-        ? 'Vos informations sont protégées et aucune carte bancaire n’est requise'
-        : 'معلوماتك في أمان تام ولا نطلب بطاقة بنكية',
-      highlight: isFr ? 'Protection 100%' : 'حماية 100%',
-    },
-    {
-      icon: Banknote,
-      title: isFr ? 'Paiement à la livraison' : 'دفع عند الاستلام',
-      description: isFr
-        ? 'Vérifiez votre montre et ses accessoires avant de payer'
-        : 'افحص ساعتك وإكسسواراتك وتأكد من جودتها قبل الدفع',
-      highlight: isFr ? 'COD Maroc' : 'COD مغربي',
-    },
-    {
-      icon: Truck,
-      title: isFr ? 'Livraison gratuite' : 'توصيل مجاني',
-      description: isFr
-        ? 'Expédition rapide partout dans les villes et villages du Maroc'
-        : 'شحن سريع لجميع مدن وقرى المملكة المغربية',
-      highlight: isFr ? 'Gratuit 0 DH' : 'مجاناً 0 درهم',
-    },
-    {
-      icon: Headphones,
-      title: isFr ? 'Service client' : 'خدمة العملاء',
-      description: isFr
-        ? 'Une équipe dédiée à votre écoute 7j/7 par téléphone et WhatsApp'
-        : 'فريق دعم رهن إشارتك طيلة أيام الأسبوع',
-      highlight: isFr ? 'Support WhatsApp & Tél' : 'دعم واتساب وهاتف',
-    },
-  ];
-
   return (
     <section className="py-6 sm:py-8 bg-white border-b border-gray-200/80">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-4 sm:space-y-5">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-6">
-          {guarantees.map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={idx}
-                className={`relative group p-3 sm:p-5 rounded-2xl bg-white border border-gray-200/90 hover:border-[#c5a869] transition-all duration-300 shadow-sm hover:shadow-md ${
-                  isFr ? 'text-left' : 'text-right'
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-1.5 mb-2 sm:mb-3">
-                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-[#fefaf0] group-hover:bg-[#c5a869] text-[#b8860b] group-hover:text-black flex items-center justify-center transition-colors shadow-inner flex-shrink-0">
-                    <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
-                  </div>
-                  <span className="text-[9px] sm:text-[10px] font-bold text-[#996515] bg-[#fefaf0] px-1.5 sm:px-2 py-0.5 rounded-full border border-[#c5a869]/30 whitespace-nowrap">
-                    {item.highlight}
-                  </span>
-                </div>
-                <h3 className="text-xs sm:text-base font-bold text-gray-900 mb-1 group-hover:text-[#996515] transition-colors">
-                  {item.title}
-                </h3>
-                <p className="text-[11px] sm:text-xs text-gray-600 leading-relaxed">{item.description}</p>
-              </div>
-            );
-          })}
-        </div>
-
         {/* Dedicated 1-Year Official Warranty Certificate & Free Gift Announcement */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
           {/* Official 1-Year Warranty Card */}

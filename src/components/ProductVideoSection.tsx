@@ -272,23 +272,25 @@ export const ProductVideoSection: React.FC = () => {
     ]);
   };
 
-  const handleQuickOrder = (product: Product, preferredColor?: string) => {
+  const handleQuickOrder = (product: Product, preferredColor?: string, fromModal = false) => {
     const colors = getProductColors(product);
     const chosenColor = preferredColor || selectedColor || colors[0]?.name || 'أسود ملكي';
-    const finalColors = selectedQuantity > 1
-      ? Array.from({ length: selectedQuantity }, (_, i) => videoMultiColors[i] || colors[i % colors.length]?.name || chosenColor)
+    const effQty = fromModal ? selectedQuantity || 1 : 1;
+    const finalColors = effQty > 1
+      ? Array.from({ length: effQty }, (_, i) => videoMultiColors[i] || colors[i % colors.length]?.name || chosenColor)
       : [chosenColor];
     const allSame = finalColors.length > 1 && finalColors.every((c) => c === finalColors[0]);
-    const formattedColor = selectedQuantity > 1
-      ? (allSame ? `${finalColors[0]} (${selectedQuantity} قطع)` : finalColors.map((c, i) => `ساعة ${i + 1}: ${c}`).join(' + '))
+    const formattedColor = effQty > 1
+      ? (allSame ? `${finalColors[0]} (${effQty} قطع)` : finalColors.map((c, i) => `ساعة ${i + 1}: ${c}`).join(' + '))
       : chosenColor;
 
     setActivePlayingVideo(null);
     setCheckoutProduct({
       product,
       color: formattedColor,
-      quantity: selectedQuantity || 1,
+      quantity: effQty,
       selectedColors: finalColors,
+      preselected: fromModal,
     });
   };
 
@@ -1014,7 +1016,7 @@ export const ProductVideoSection: React.FC = () => {
                       </button>
 
                       <button
-                        onClick={() => handleQuickOrder(activePlayingVideo.product, selectedColor || modalColors[0]?.name)}
+                        onClick={() => handleQuickOrder(activePlayingVideo.product, selectedColor || modalColors[0]?.name, true)}
                         className="flex-1 md:flex-none px-6 py-3 rounded-xl gold-gradient-bg text-black font-black text-xs sm:text-sm shadow-xl hover:brightness-110 active:scale-95 transition cursor-pointer flex items-center justify-center gap-2"
                       >
                         <ShoppingBag className="w-4 h-4" />

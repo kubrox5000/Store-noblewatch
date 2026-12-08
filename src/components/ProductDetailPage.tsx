@@ -152,6 +152,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
       color: formattedColor,
       quantity,
       selectedColors: finalColors,
+      preselected: true,
     });
   };
 

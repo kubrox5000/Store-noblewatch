@@ -38,6 +38,7 @@ export const CartDrawer: React.FC = () => {
       color: cart[0].color,
       quantity: cart[0].quantity,
       selectedColors: cart[0].selectedColors,
+      preselected: true,
     });
   };
 

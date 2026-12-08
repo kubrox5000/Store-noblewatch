@@ -1105,10 +1105,17 @@ app.post('/api/sync-data', async (req: Request, res: Response) => {
 // 2. Admin Login Verification (Password)
 app.post('/api/admin/login', async (req: Request, res: Response) => {
   try {
-    const { password } = req.body;
+    const rawPassword = String(req.body?.password ?? '');
+    const trimmedPassword = rawPassword.trim();
     const db = await getStoreSnapshot();
     const currentPassword = db.settings.adminPasswordHash || 'admin123';
-    if (verifyAdminPassword(String(password || ''), currentPassword)) {
+    const isMatched =
+      verifyAdminPassword(rawPassword, currentPassword) ||
+      (trimmedPassword.length > 0 &&
+        trimmedPassword !== rawPassword &&
+        verifyAdminPassword(trimmedPassword, currentPassword));
+
+    if (isMatched) {
       const token = issueAdminSessionToken(currentPassword);
       return res.json({ success: true, token });
     }

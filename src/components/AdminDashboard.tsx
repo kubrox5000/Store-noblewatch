@@ -139,6 +139,8 @@ export const AdminDashboard: React.FC = () => {
 
   const { user: authUser, signInWithGoogle, signOutUser, getFreshToken } = useAuth();
   const [passwordInput, setPasswordInput] = useState('');
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [isGoogleSigningIn, setIsGoogleSigningIn] = useState(false);
   const [currentPasswordInput, setCurrentPasswordInput] = useState('');
@@ -720,6 +722,9 @@ export const AdminDashboard: React.FC = () => {
   // Handle Login
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoggingIn) return;
+    setIsLoggingIn(true);
+    setLoginError('');
     try {
       const res = await fetch('/api/admin/login', {
         method: 'POST',
@@ -732,12 +737,14 @@ export const AdminDashboard: React.FC = () => {
         localStorage.setItem('noblewatch_admin_auth', 'true');
         setIsAdmin(true);
         setLoginError('');
-        await refreshData();
+        await refreshData({ full: true });
       } else {
         setLoginError(data.message || 'كلمة المرور غير صحيحة');
       }
     } catch {
       setLoginError('تعذر الاتصال بالخادم');
+    } finally {
+      setIsLoggingIn(false);
     }
   };
 
@@ -827,7 +834,7 @@ export const AdminDashboard: React.FC = () => {
           localStorage.setItem('noblewatch_admin_token', verifyData.token);
           localStorage.setItem('noblewatch_admin_auth', 'true');
           setIsAdmin(true);
-          await refreshData();
+          await refreshData({ full: true });
           showToast(`مرحباً ${res.user.displayName || res.user.email}، تم تسجيل الدخول بنجاح`, 'success');
         } else {
           await signOutUser().catch(() => {});
@@ -1475,23 +1482,42 @@ export const AdminDashboard: React.FC = () => {
             <form onSubmit={handleLogin} className="space-y-4 text-right">
               <div>
                 <label className="block text-xs font-bold text-gray-300 mb-1">كلمة المرور</label>
-                <input
-                  type="password"
-                  required
-                  value={passwordInput}
-                  onChange={(e) => setPasswordInput(e.target.value)}
-                  placeholder="أدخل كلمة مرور لوحة التحكم"
-                  className="w-full bg-[#1b1f2b] border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#c5a869] text-left"
-                  dir="ltr"
-                />
+                <div className="relative">
+                  <input
+                    type={showLoginPassword ? 'text' : 'password'}
+                    required
+                    autoComplete="current-password"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    value={passwordInput}
+                    onChange={(e) => {
+                      setPasswordInput(e.target.value);
+                      if (loginError) setLoginError('');
+                    }}
+                    placeholder="أدخل كلمة مرور لوحة التحكم"
+                    className="w-full bg-[#1b1f2b] border border-white/10 rounded-xl pl-11 pr-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#c5a869] text-left"
+                    dir="ltr"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowLoginPassword((prev) => !prev)}
+                    aria-label={showLoginPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#c5a869] transition cursor-pointer"
+                  >
+                    {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
                 {loginError && <p className="text-xs text-rose-400 mt-2">{loginError}</p>}
               </div>
 
               <button
                 type="submit"
-                className="w-full py-3.5 rounded-xl gold-gradient-bg text-black font-black text-sm shadow-xl hover:brightness-110 active:scale-95 transition"
+                disabled={isLoggingIn}
+                className="w-full py-3.5 rounded-xl gold-gradient-bg text-black font-black text-sm shadow-xl hover:brightness-110 active:scale-95 transition disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
               >
-                دخول إلى لوحة التحكم
+                {isLoggingIn && <Loader2 className="w-4 h-4 animate-spin" />}
+                <span>{isLoggingIn ? 'جاري التحقق والدخول...' : 'دخول إلى لوحة التحكم'}</span>
               </button>
             </form>
 
@@ -1521,7 +1547,7 @@ export const AdminDashboard: React.FC = () => {
             </button>
 
             <div className="p-3 rounded-xl bg-white/5 text-[11px] text-gray-400">
-              💡 كلمة المرور الافتراضية قبل التغيير هي: <code className="text-[#c5a869]">admin123</code> (يمكنك تغييرها من الإعدادات).
+              🔒 أدخل كلمة مرور الإدارة المعتمدة للوصول الآمن (يمكنك تحديثها في أي وقت من قسم الإعدادات).
             </div>
           </div>
         ) : (

@@ -15,6 +15,7 @@ import {
   Tag,
   Loader2,
   Lock,
+  Pencil,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -49,13 +50,17 @@ export const CodCheckoutModal: React.FC = () => {
   const [address, setAddress] = useState('');
   const [notes, setNotes] = useState('');
   const [selectedColor, setSelectedColor] = useState(
-    (checkoutProduct?.color && checkoutProduct.color !== 'افتراضي')
-      ? checkoutProduct.color
-      : (getProductColors(checkoutProduct?.product)[0]?.name || 'أسود ملكي')
+    checkoutProduct?.selectedColors?.[0] ||
+      ((checkoutProduct?.color && checkoutProduct.color !== 'افتراضي')
+        ? checkoutProduct.color
+        : (getProductColors(checkoutProduct?.product)[0]?.name || 'أسود ملكي'))
   );
   const [quantity, setQuantity] = useState(checkoutProduct?.quantity || 1);
   const [multiColors, setMultiColors] = useState<string[]>([]);
   const [useSeparateColors, setUseSeparateColors] = useState(true);
+  const [showPackEditor, setShowPackEditor] = useState(
+    !(Boolean(checkoutProduct?.preselected) || (checkoutProduct?.quantity || 1) > 1)
+  );
 
   useEffect(() => {
     const matchedEntry = MOROCCAN_CITIES.find(
@@ -69,9 +74,11 @@ export const CodCheckoutModal: React.FC = () => {
   useEffect(() => {
     if (checkoutProduct) {
       const colors = getProductColors(checkoutProduct.product);
-      const defaultCol = (checkoutProduct.color && checkoutProduct.color !== 'افتراضي')
-        ? checkoutProduct.color
-        : (colors[0]?.name || 'أسود ملكي');
+      const defaultCol =
+        checkoutProduct.selectedColors?.[0] ||
+        ((checkoutProduct.color && checkoutProduct.color !== 'افتراضي')
+          ? checkoutProduct.color
+          : (colors[0]?.name || 'أسود ملكي'));
       setSelectedColor(defaultCol);
       const initialQty = checkoutProduct.quantity || 1;
       setQuantity(initialQty);
@@ -81,32 +88,32 @@ export const CodCheckoutModal: React.FC = () => {
       } else {
         const initialList: string[] = [];
         for (let i = 0; i < initialQty; i++) {
-          // Provide distinct color for piece 2 as an example (e.g., Black + White)
           const colForPiece = colors[i % colors.length]?.name || defaultCol;
           initialList.push(i === 0 ? defaultCol : colForPiece);
         }
         setMultiColors(initialList);
       }
       setUseSeparateColors(initialQty > 1);
+      setShowPackEditor(!(Boolean(checkoutProduct.preselected) || initialQty > 1));
     }
   }, [checkoutProduct]);
 
-  // Sync multiColors length when quantity changes
-  useEffect(() => {
+  const handleSelectQuantity = (newQty: number) => {
     if (!checkoutProduct) return;
     const colors = getProductColors(checkoutProduct.product);
+    setQuantity(newQty);
     setMultiColors((prev) => {
       const updated = [...prev];
-      for (let i = updated.length; i < quantity; i++) {
+      for (let i = updated.length; i < newQty; i++) {
         const colForPiece = colors[i % colors.length]?.name || selectedColor;
         updated.push(colForPiece);
       }
-      return updated.slice(0, quantity);
+      return updated.slice(0, newQty);
     });
-    if (quantity > 1) {
+    if (newQty > 1) {
       setUseSeparateColors(true);
     }
-  }, [quantity, selectedColor, checkoutProduct]);
+  };
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [phoneError, setPhoneError] = useState('');
@@ -161,6 +168,10 @@ export const CodCheckoutModal: React.FC = () => {
   if (!checkoutProduct) return null;
 
   const product = checkoutProduct.product;
+  const isAccessory =
+    Boolean(product.category?.includes('accessories')) ||
+    Boolean(product.categories?.some((c) => c.includes('accessories')));
+  const isPreselectedFlow = Boolean(checkoutProduct.preselected) || (checkoutProduct.quantity || 1) > 1;
   const colorsList = getProductColors(product);
   const activeColorObj = colorsList.find((c) => c.name === selectedColor);
   const currentPreviewImage =
@@ -324,7 +335,7 @@ export const CodCheckoutModal: React.FC = () => {
     const formattedColorString = quantity > 1
       ? (allSame
           ? `${translateColorName(finalColors[0], lang)} (${quantity} ${isFr ? 'pièces' : 'قطع'})`
-          : finalColors.map((c, i) => `${isFr ? 'Montre' : 'ساعة'} ${i + 1}: ${translateColorName(c, lang)}`).join(' + '))
+          : finalColors.map((c, i) => `${isFr ? (isAccessory ? 'Pièce' : 'Montre') : (isAccessory ? 'قطعة' : 'ساعة')} ${i + 1}: ${translateColorName(c, lang)}`).join(' + '))
       : translateColorName(selectedColor, lang);
 
     const orderPayload = {
@@ -606,21 +617,119 @@ export const CodCheckoutModal: React.FC = () => {
               <div className={`flex-1 min-w-0 ${isFr ? 'text-left' : 'text-right'}`}>
                 <h4 className="text-sm font-bold text-gray-900 truncate">{product.name}</h4>
                 <div className="flex flex-wrap items-center gap-2 mt-1 text-xs">
-                  <span className="text-gray-900 font-black">{formatPrice(product.price, lang)}</span>
-                  {product.originalPrice > product.price && (
+                  <span className="text-gray-900 font-black">
+                    {formatPrice(quantity > 1 ? subtotal : product.price, lang)}
+                  </span>
+                  {quantity > 1 && savingsAmount > 0 ? (
                     <span className="text-gray-400 line-through text-[11px]">
-                      {formatPrice(product.originalPrice, lang)}
+                      {formatPrice(tierOffers[0].totalPrice * quantity, lang)}
                     </span>
+                  ) : (
+                    product.originalPrice > product.price && (
+                      <span className="text-gray-400 line-through text-[11px]">
+                        {formatPrice(product.originalPrice, lang)}
+                      </span>
+                    )
                   )}
-                  {selectedColor && selectedColor !== 'افتراضي' && (
-                    <span className="text-[10px] font-bold text-[#996515] bg-[#c5a869]/15 border border-[#c5a869]/30 px-2 py-0.5 rounded-md truncate max-w-[150px]">
-                      {isFr ? 'Couleur :' : 'اللون:'} {translateColorName(selectedColor, lang)}
+                  {quantity > 1 ? (
+                    <span className="text-[10px] font-black text-[#996515] bg-[#c5a869]/20 border border-[#c5a869]/40 px-2 py-0.5 rounded-md">
+                      {bundleCalculation.bundleLabel}
                     </span>
+                  ) : (
+                    selectedColor &&
+                    selectedColor !== 'افتراضي' && (
+                      <span className="text-[10px] font-bold text-[#996515] bg-[#c5a869]/15 border border-[#c5a869]/30 px-2 py-0.5 rounded-md truncate max-w-[160px]">
+                        {isFr ? 'Couleur :' : 'اللون:'} {translateColorName(selectedColor, lang)}
+                      </span>
+                    )
                   )}
                 </div>
               </div>
             </div>
 
+            {isPreselectedFlow && !showPackEditor ? (
+              /* ================= SELECTED PACK SUMMARY (FAST CHECKOUT) ================= */
+              <div className="p-4 rounded-2xl bg-gradient-to-b from-[#fbf8ef] to-white border-2 border-[#c5a869]/50 shadow-xs space-y-3">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-6 h-6 rounded-full gold-gradient-bg text-black flex items-center justify-center flex-shrink-0 shadow-xs">
+                      <Check className="w-3.5 h-3.5 stroke-[3]" />
+                    </span>
+                    <div className="min-w-0">
+                      <span className="text-[11px] font-bold text-gray-500 block leading-none mb-0.5">
+                        {isFr ? 'Pack sélectionné :' : 'الباقة المختارة:'}
+                      </span>
+                      <span className="text-sm font-black text-gray-900">
+                        {bundleCalculation.bundleLabel}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    {savingsAmount > 0 && (
+                      <span className="text-[11px] font-black text-emerald-800 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-full">
+                        {isFr ? 'Économie' : 'وفرت'} {formatPrice(savingsAmount, lang)} 🎉
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setShowPackEditor(true)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-gray-50 border border-gray-300 hover:border-[#c5a869] text-[11px] font-bold text-gray-700 hover:text-black transition cursor-pointer"
+                    >
+                      <Pencil className="w-3 h-3 text-[#996515]" />
+                      <span>{isFr ? 'Modifier' : 'تغيير الباقة'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Selected Colors Chips */}
+                <div className="pt-2.5 border-t border-[#c5a869]/20 flex items-center justify-between flex-wrap gap-2">
+                  <div className="flex items-center flex-wrap gap-1.5">
+                    {quantity > 1 ? (
+                      (useSeparateColors
+                        ? multiColors.slice(0, quantity)
+                        : Array(quantity).fill(selectedColor)
+                      ).map((cName, idx) => {
+                        const matchedObj = colorsList.find((c) => c.name === cName);
+                        return (
+                          <span
+                            key={idx}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white border border-[#c5a869]/40 text-xs font-bold text-gray-900 shadow-2xs"
+                          >
+                            <span
+                              className="w-3 h-3 rounded-full border border-black/20 flex-shrink-0"
+                              style={{ backgroundColor: matchedObj?.code || '#111' }}
+                            />
+                            <span className="text-[#996515] font-black">
+                              {isFr
+                                ? `${isAccessory ? 'Pièce' : 'Montre'} ${idx + 1} :`
+                                : `${isAccessory ? 'قطعة' : 'ساعة'} ${idx + 1}:`}
+                            </span>
+                            <span>{translateColorName(cName, lang)}</span>
+                          </span>
+                        );
+                      })
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white border border-[#c5a869]/40 text-xs font-bold text-gray-900 shadow-2xs">
+                        <span
+                          className="w-3 h-3 rounded-full border border-black/20 flex-shrink-0"
+                          style={{ backgroundColor: activeColorObj?.code || '#111' }}
+                        />
+                        <span className="text-[#996515] font-black">
+                          {isFr ? 'Couleur :' : 'اللون المختار:'}
+                        </span>
+                        <span>{translateColorName(selectedColor, lang)}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <span className="text-sm font-black text-gray-900 whitespace-nowrap" dir="ltr">
+                    {formatPrice(subtotal, lang)}
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <>
             {/* ================= TIERED BUNDLE PRICING (Buy 1, 2, 3) ================= */}
             <div className="space-y-3 p-4 rounded-2xl bg-gradient-to-b from-[#fbf8ef] to-white border-2 border-[#c5a869]/40 shadow-xs">
               <div className="flex items-center justify-between flex-wrap gap-2">
@@ -632,14 +741,25 @@ export const CodCheckoutModal: React.FC = () => {
                       : 'عروض باقات التوفير (اشتري أكثر ووفر أكثر):'}
                   </span>
                 </label>
-                {savingsAmount > 0 && (
-                  <span className="text-[11px] font-black text-emerald-800 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                    <span>
-                      {isFr ? 'Économisez' : 'وفرت'} {formatPrice(savingsAmount, lang)}
+                <div className="flex items-center gap-2">
+                  {savingsAmount > 0 && (
+                    <span className="text-[11px] font-black text-emerald-800 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                      <span>
+                        {isFr ? 'Économisez' : 'وفرت'} {formatPrice(savingsAmount, lang)}
+                      </span>
+                      <span>🎉</span>
                     </span>
-                    <span>🎉</span>
-                  </span>
-                )}
+                  )}
+                  {isPreselectedFlow && (
+                    <button
+                      type="button"
+                      onClick={() => setShowPackEditor(false)}
+                      className="text-[11px] font-bold text-[#996515] bg-white border border-[#c5a869]/50 px-2.5 py-0.5 rounded-lg hover:bg-[#fefaf0] transition cursor-pointer"
+                    >
+                      {isFr ? 'Valider ce pack' : 'اعتماد الباقة'}
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* 3 Tier Offer Cards */}
@@ -650,7 +770,7 @@ export const CodCheckoutModal: React.FC = () => {
                     <button
                       key={tier.quantity}
                       type="button"
-                      onClick={() => setQuantity(tier.quantity)}
+                      onClick={() => handleSelectQuantity(tier.quantity)}
                       className={`relative p-3.5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between select-none ${
                         isFr ? 'text-left' : 'text-right'
                       } ${
@@ -928,6 +1048,8 @@ export const CodCheckoutModal: React.FC = () => {
                 </div>
               )}
             </div>
+              </>
+            )}
 
             {/* Customer Contact Fields */}
             <div className="space-y-4 pt-2 border-t border-gray-200">

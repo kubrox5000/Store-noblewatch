@@ -81,8 +81,8 @@ interface StoreContextType {
   setIsCartOpen: (open: boolean) => void;
   activeProductId: string | null;
   setActiveProductId: (id: string | null) => void;
-  checkoutProduct: { product: Product; color: string; quantity: number; selectedColors?: string[] } | null;
-  setCheckoutProduct: (val: { product: Product; color: string; quantity: number; selectedColors?: string[] } | null) => void;
+  checkoutProduct: { product: Product; color: string; quantity: number; selectedColors?: string[]; preselected?: boolean } | null;
+  setCheckoutProduct: (val: { product: Product; color: string; quantity: number; selectedColors?: string[]; preselected?: boolean } | null) => void;
   isAdmin: boolean;
   setIsAdmin: (val: boolean) => void;
   isAdminOpen: boolean;
@@ -134,7 +134,7 @@ interface StoreContextType {
 interface StoreCardContextType {
   reviewsStatsByProduct: Record<string, ProductReviewStats>;
   setActiveProductId: (id: string | null) => void;
-  setCheckoutProduct: (val: { product: Product; color: string; quantity: number; selectedColors?: string[] } | null) => void;
+  setCheckoutProduct: (val: { product: Product; color: string; quantity: number; selectedColors?: string[]; preselected?: boolean } | null) => void;
   addToCart: (product: Product, quantity?: number, color?: string, selectedColors?: string[], bundleLabel?: string) => void;
 }
 
@@ -216,6 +216,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     color: string;
     quantity: number;
     selectedColors?: string[];
+    preselected?: boolean;
   } | null>(null);
   const [isAdmin, setIsAdmin] = useState<boolean>(() => {
     const hasFlag =
@@ -249,6 +250,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const snapshotTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const snapshotIdleRef = useRef<number | null>(null);
   const refreshPromiseRef = useRef<Promise<void> | null>(null);
+  const refreshHadTokenRef = useRef<boolean>(false);
   const allReviewsPromiseRef = useRef<Promise<void> | null>(null);
   const loadedProductReviewsRef = useRef<Set<string>>(new Set());
 
@@ -560,12 +562,16 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   );
 
   const applyStorePayload = useCallback(
-    (json: any, opts?: { skipPersist?: boolean }) => {
+    (json: any, opts?: { skipPersist?: boolean; sentAdminToken?: boolean }) => {
       if (!json?.success || !json?.data) return;
       setSettings(json.data.settings);
       setCategories(json.data.categories);
 
-      if (localStorage.getItem('noblewatch_admin_token') && json.isAdminAuthenticated === false) {
+      if (
+        opts?.sentAdminToken &&
+        localStorage.getItem('noblewatch_admin_token') &&
+        json.isAdminAuthenticated === false
+      ) {
         handleUnauthorizedAdmin();
       }
 
@@ -615,9 +621,16 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const refreshData = useCallback(
     async (opts?: { full?: boolean }) => {
-      if (refreshPromiseRef.current && !opts?.full) {
+      const hasAdminTokenNow = Boolean(localStorage.getItem('noblewatch_admin_token'));
+      if (
+        refreshPromiseRef.current &&
+        !opts?.full &&
+        (!hasAdminTokenNow || refreshHadTokenRef.current)
+      ) {
         return refreshPromiseRef.current;
       }
+
+      refreshHadTokenRef.current = hasAdminTokenNow;
 
       const promise = (async () => {
         try {
@@ -629,7 +642,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
             __NW_STATIC_STORE_FETCH__?: Promise<any>;
           };
 
-          const fetchLive = async (): Promise<any> => {
+          const fetchLive = async (): Promise<{ payload: any; sentAdminToken: boolean }> => {
             if (useSlim && w.__NW_INITIAL_STORE_FETCH__) {
               const prefetched = await w.__NW_INITIAL_STORE_FETCH__;
               w.__NW_INITIAL_STORE_FETCH__ = undefined;
@@ -638,23 +651,25 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
                 Array.isArray(prefetched?.data?.products) &&
                 prefetched.data.products.length > 0
               ) {
-                return prefetched;
+                return { payload: prefetched, sentAdminToken: false };
               }
             }
             try {
               const url = useSlim ? '/api/store-data?slim=1' : '/api/store-data';
+              const headers = getAdminHeaders();
+              const sentAdminToken = Boolean(headers.Authorization);
               const res = await fetch(url, {
-                headers: getAdminHeaders(),
+                headers,
                 cache: 'no-cache',
               });
               if (res.ok) {
                 const candidate = await res.json();
-                if (candidate?.success) return candidate;
+                if (candidate?.success) return { payload: candidate, sentAdminToken };
               }
             } catch {
               // fallback handled below
             }
-            return null;
+            return { payload: null, sentAdminToken: false };
           };
 
           const fetchStatic = async (): Promise<any> => {
@@ -686,7 +701,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
             const livePromise = fetchLive();
             const staticPromise = fetchStatic();
             const timedLive = await Promise.race([
-              livePromise.then((res) => ({ kind: 'live' as const, data: res })),
+              livePromise.then((res) => ({ kind: 'live' as const, res })),
               new Promise<{ kind: 'timeout' }>((resolve) =>
                 setTimeout(() => resolve({ kind: 'timeout' }), 160)
               ),
@@ -694,44 +709,51 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
             if (
               timedLive.kind === 'live' &&
-              timedLive.data?.success &&
-              Array.isArray(timedLive.data?.data?.products) &&
-              timedLive.data.data.products.length > 0
+              timedLive.res.payload?.success &&
+              Array.isArray(timedLive.res.payload?.data?.products) &&
+              timedLive.res.payload.data.products.length > 0
             ) {
-              applyStorePayload(timedLive.data);
+              applyStorePayload(timedLive.res.payload, {
+                sentAdminToken: timedLive.res.sentAdminToken,
+              });
               return;
             }
 
             // Live API is cold-starting/slow: render static edge CDN snapshot immediately
             const staticJson = await staticPromise;
             if (staticJson?.success && staticJson.data?.products?.length > 0) {
-              applyStorePayload(staticJson, { skipPersist: true });
+              applyStorePayload(staticJson, { skipPersist: true, sentAdminToken: false });
             }
 
             // Silently reconcile with live DB response once it settles
-            const liveJson = await livePromise;
+            const liveRes = await livePromise;
             if (
-              liveJson?.success &&
-              Array.isArray(liveJson?.data?.products) &&
-              liveJson.data.products.length > 0
+              liveRes.payload?.success &&
+              Array.isArray(liveRes.payload?.data?.products) &&
+              liveRes.payload.data.products.length > 0
             ) {
-              applyStorePayload(liveJson);
+              applyStorePayload(liveRes.payload, { sentAdminToken: liveRes.sentAdminToken });
             }
             return;
           }
 
-          let json = await fetchLive();
+          const liveRes = await fetchLive();
+          let json = liveRes.payload;
+          let sentAdminToken = liveRes.sentAdminToken;
           if (
             !json?.success ||
             !Array.isArray(json?.data?.products) ||
             json.data.products.length === 0
           ) {
             const staticJson = await fetchStatic();
-            if (staticJson) json = staticJson;
+            if (staticJson) {
+              json = staticJson;
+              sentAdminToken = false;
+            }
           }
 
           if (json?.success) {
-            applyStorePayload(json);
+            applyStorePayload(json, { sentAdminToken });
           }
         } catch (err) {
           console.error('Failed to fetch store data', err);
