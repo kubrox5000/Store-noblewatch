@@ -1106,14 +1106,18 @@ app.post('/api/sync-data', async (req: Request, res: Response) => {
 app.post('/api/admin/login', async (req: Request, res: Response) => {
   try {
     const rawPassword = String(req.body?.password ?? '');
-    const trimmedPassword = rawPassword.trim();
+    const normalizedPassword = rawPassword
+      .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '')
+      .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+      .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+      .trim();
     const db = await getStoreSnapshot();
     const currentPassword = db.settings.adminPasswordHash || 'admin123';
     const isMatched =
       verifyAdminPassword(rawPassword, currentPassword) ||
-      (trimmedPassword.length > 0 &&
-        trimmedPassword !== rawPassword &&
-        verifyAdminPassword(trimmedPassword, currentPassword));
+      (normalizedPassword.length > 0 &&
+        normalizedPassword !== rawPassword &&
+        verifyAdminPassword(normalizedPassword, currentPassword));
 
     if (isMatched) {
       const token = issueAdminSessionToken(currentPassword);
